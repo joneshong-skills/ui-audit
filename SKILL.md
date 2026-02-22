@@ -16,6 +16,10 @@ Review and fix existing frontend code across four domains: UI quality baseline,
 accessibility, SEO metadata, and animation performance. Complements **frontend-design**
 (creation) with focused auditing (review/fix).
 
+## Agent Delegation
+
+Delegate UI analysis to `reviewer` agent. Use `browser` for visual testing.
+
 ## Workflow
 
 ### Step 1 — Determine Scope
