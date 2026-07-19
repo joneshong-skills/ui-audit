@@ -11,6 +11,7 @@ the problem it prevents, and a concrete fix pattern.
 - [Accessibility](#accessibility)
 - [Metadata](#metadata)
 - [Motion Performance](#motion-performance)
+- [Taste](#taste)
 
 ---
 
@@ -251,3 +252,118 @@ Cheapest → Most Expensive:
 - Only for navigation-level changes (page transitions)
 - Not for interaction-heavy UI (tabs, accordions, cards)
 - Size changes in view transitions trigger layout — plan accordingly
+
+---
+
+## Taste
+
+Design taste rules to detect AI-homogeneous patterns and enforce design distinctiveness.
+These rules complement the Baseline UI "Design" sub-section with deeper analysis.
+
+**Automation**: Use `scripts/taste-fingerprint.py` for T1-T3 static checks.
+T4 and T5 require LLM reasoning over the codebase.
+
+### T1: Distinctiveness (High)
+
+Detect whether the overall design is indistinguishable from typical AI-generated output.
+
+| Rule | Priority | Details |
+|------|----------|---------|
+| Fingerprint comparison | High | Run `taste-fingerprint.py compare <path>`. Similarity >= 0.7 against any historical fingerprint = WARN. |
+| Unique identity signal | High | Design must have at least ONE distinctive element not found in the fingerprint DB: a custom font pairing, non-standard color, or unconventional layout. |
+| Template detection | Medium | Identical hero-section → 3-card-grid → CTA footer pattern across 3+ pages = WARN (AI template). |
+| Save after review | Low | After a taste audit, save the fingerprint: `taste-fingerprint.py save <path> --project <name>`. |
+
+**Scoring**: 0-100 based on inverse similarity to the closest match in the DB.
+- 80-100: Highly distinctive
+- 50-79: Moderate distinctiveness
+- 0-49: High AI homogeneity — needs design intervention
+
+### T2: Typography (Medium-High)
+
+Detect font choices that signal AI-generated defaults.
+
+| Rule | Priority | Details |
+|------|----------|---------|
+| AI default fonts | High | Using Inter, Roboto, Arial, Helvetica, system-ui, sans-serif, Open Sans, Lato, Montserrat, or Poppins **without pairing rationale** = WARN. |
+| Overused AI fonts | Medium | Using Space Grotesk, Space Mono, DM Sans, or Plus Jakarta Sans = WARN (trendy in AI outputs, already becoming cliche). |
+| No custom fonts | High | No `font-family` declarations beyond system defaults = FAIL. Every production design should define at least one intentional font choice. |
+| Font pairing quality | Medium | Using a single font for everything (headings + body + mono) = WARN. Good design typically pairs 2-3 fonts with distinct roles. |
+| Font loading | Low | Custom fonts without `font-display: swap` or `optional` = WARN (performance + FOUT issue). |
+
+**How to fix**: Provide a **pairing rationale** in a comment or design doc: why this font was chosen, what mood it conveys, and how it differentiates from AI defaults.
+
+### T3: Color (Medium-High)
+
+Detect color palettes that match known AI cliche patterns.
+
+| Rule | Priority | Details |
+|------|----------|---------|
+| Purple/indigo gradient | High | Colors matching `#7C3AED`, `#4F46E5`, `#6366F1`, `#8B5CF6` on white background = WARN (the single most common AI-generated palette). |
+| Blue-purple combo | Medium | `#3B82F6` + `#6366F1` hero section = WARN (second most common AI palette). |
+| Pure black/white | Medium | `#000000` + `#ffffff` as only neutral palette = WARN. Consider warm neutrals (`#1a1a2e`, `#f5f0eb`) for personality. |
+| No color system | High | Using hardcoded hex values without CSS variables (`--color-*`) or Tailwind config = WARN. Colors must be systematized. |
+| Single accent + grey | Medium | One accent color + pure grey neutrals only = WARN. Consider a secondary accent or warm/cool neutral tint. |
+| Color count extremes | Low | Fewer than 3 distinct colors = WARN (too monotone). More than 12 = WARN (too chaotic, no system). |
+
+**Good practice**: Define a color system with:
+- 1 primary, 1 secondary, 1 accent
+- Warm or cool neutral scale (not pure grey)
+- Semantic tokens (success, warning, error, info)
+
+### T4: Layout (Medium)
+
+Detect overly predictable, template-like layout structures.
+
+| Rule | Priority | Details |
+|------|----------|---------|
+| Hero → 3-card → CTA | High | The default AI landing page pattern. If ALL three appear in this exact order = WARN. Break with asymmetric layouts, overlapping elements, or non-standard section ordering. |
+| Uniform card grid | Medium | All cards identical size in a symmetric grid (3-col or 4-col) = WARN. Vary card sizes, use masonry, or feature one card prominently. |
+| Centered everything | Medium | Every section horizontally centered with identical max-width = WARN. Mix left-aligned, full-bleed, and asymmetric sections. |
+| No negative space | Medium | Every section edge-to-edge with uniform padding = WARN. Strategic whitespace creates rhythm and visual hierarchy. |
+| Container uniformity | Low | Same `max-w-*` container on every section = WARN. Vary container widths for visual interest. |
+
+**Assessment method**: Read the page/layout component structure. Map the section order and grid patterns.
+Score 0-100 based on layout variety (asymmetry, varied container widths, strategic whitespace, non-standard ordering).
+
+### T5: Coherence (Medium)
+
+Check that design elements form a unified system rather than a random collection.
+
+| Rule | Priority | Details |
+|------|----------|---------|
+| Spacing consistency | High | Spacing values not multiples of a base unit (4px or 8px) = WARN. Spacing must follow a consistent scale. |
+| Border radius consistency | High | More than 3 distinct border-radius values = WARN. Define a scale (sm/md/lg) and stick to it. |
+| Font scale consistency | Medium | Font sizes not following a type scale (e.g., Major Third 1.25, Perfect Fourth 1.333) = WARN. |
+| Color usage consistency | Medium | Same semantic meaning using different colors across components (e.g., "primary" button is blue in one place, green in another) = FAIL. |
+| Shadow consistency | Low | More than 3 distinct box-shadow definitions = WARN. Define a shadow scale (sm/md/lg/xl). |
+| Animation easing consistency | Low | Different easing functions for similar interactions = WARN. Pick one easing family (e.g., cubic-bezier ease-out) and apply consistently. |
+
+**Assessment method**: Extract design tokens (colors, spacing, radii, shadows, font sizes) across all components.
+Score 0-100 based on how many tokens fit a consistent system vs. ad-hoc values.
+
+### Taste Audit Report Format
+
+When reporting taste findings, use this structure:
+
+```
+## Taste Audit Summary
+
+**Distinctiveness (T1)**: [score]/100 — [brief assessment]
+**Typography (T2)**: [Pass/Warn/Fail] — [findings]
+**Color (T3)**: [Pass/Warn/Fail] — [findings]
+**Layout (T4)**: [score]/100 — [brief assessment]
+**Coherence (T5)**: [score]/100 — [brief assessment]
+
+### Design Fingerprint
+- Fonts: [extracted fonts]
+- Colors: [extracted palette]
+- Layout: [dominant pattern]
+- Spacing: [base system]
+- Hash: [fingerprint hash]
+
+### Recommendations
+1. [Most impactful change to improve taste score]
+2. [Second priority]
+3. [Third priority]
+```

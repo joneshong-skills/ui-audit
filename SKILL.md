@@ -1,13 +1,8 @@
 ---
 name: ui-audit
-description: >-
-  This skill should be used when the user asks to "audit my UI",
-  "review accessibility", "check SEO metadata", "fix animation performance",
-  "UI 審計", "檢查無障礙", "a11y audit", "metadata check", "動畫效能",
-  "review UI quality", mentions UI auditing, or discusses reviewing
-  existing frontend code for quality, accessibility, metadata, or
-  animation performance issues.
+description: "audit, ui, check, metadata, review, accessibility, seo, UI 審計, 檢查無障礙, 動畫效能"
 version: 0.1.0
+disable-model-invocation: true
 ---
 
 # UI Audit
