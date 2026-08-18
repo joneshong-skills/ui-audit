@@ -2,7 +2,6 @@
 name: ui-audit
 description: "audit, ui, check, metadata, review, accessibility, seo, UI 審計, 檢查無障礙, 動畫效能"
 version: 0.1.0
-disable-model-invocation: true
 ---
 
 # UI Audit
